@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="YouTube動画のループ区間を指定して耐久再生できるサイト。設定をJSONで共有可能。">
+    <title>YouTube 時間耐久チャレンジ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="background-effects">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+        <div class="gradient-orb orb-3"></div>
+    </div>
+
+    <div class="container">
+        <header class="header">
+            <h1 class="title">
+                <span class="title-icon">🔁</span>
+                YouTube 時間耐久チャレンジ
+            </h1>
+            <p class="subtitle">ループ区間を設定して耐久時間を計測しよう</p>
+        </header>
+
+        <main class="main-content">
+            <!-- URL入力セクション -->
+            <section class="card url-section">
+                <h2 class="card-title">
+                    <span class="icon">🎬</span>
+                    動画を設定
+                </h2>
+                <div class="input-group">
+                    <label for="youtube-url">YouTube URL</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="youtube-url" placeholder="https://www.youtube.com/watch?v=..." />
+                        <button id="load-video" class="btn btn-primary">
+                            <span>読み込み</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- プレーヤーセクション -->
+            <section class="card player-section">
+                <div id="player-container" class="player-container">
+                    <div id="player-placeholder" class="player-placeholder">
+                        <div class="placeholder-content">
+                            <span class="placeholder-icon">▶️</span>
+                            <p>動画URLを入力してください</p>
+                        </div>
+                    </div>
+                    <div id="player"></div>
+                </div>
+            </section>
+
+            <!-- ループ設定セクション -->
+            <section class="card loop-section">
+                <h2 class="card-title">
+                    <span class="icon">⏱️</span>
+                    ループ区間設定
+                </h2>
+                <div class="loop-controls">
+                    <div class="time-input-group">
+                        <label>開始時間</label>
+                        <div class="time-inputs">
+                            <input type="number" id="start-min" min="0" value="0" placeholder="分">
+                            <span class="time-separator">:</span>
+                            <input type="number" id="start-sec" min="0" max="59" value="0" placeholder="秒">
+                        </div>
+                        <button id="set-start-current" class="btn btn-secondary btn-small">現在位置</button>
+                    </div>
+                    <div class="loop-arrow">→</div>
+                    <div class="time-input-group">
+                        <label>終了時間</label>
+                        <div class="time-inputs">
+                            <input type="number" id="end-min" min="0" value="0" placeholder="分">
+                            <span class="time-separator">:</span>
+                            <input type="number" id="end-sec" min="0" max="59" value="30" placeholder="秒">
+                        </div>
+                        <button id="set-end-current" class="btn btn-secondary btn-small">現在位置</button>
+                    </div>
+                </div>
+                <div class="loop-duration">
+                    <span class="label">ループ区間:</span>
+                    <span id="loop-duration-display" class="value">30秒</span>
+                </div>
+            </section>
+
+            <!-- 耐久統計セクション -->
+            <section class="card stats-section">
+                <h2 class="card-title">
+                    <span class="icon">📊</span>
+                    耐久統計
+                </h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">🔄</div>
+                        <div class="stat-value" id="loop-count">0</div>
+                        <div class="stat-label">ループ回数</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">⏰</div>
+                        <div class="stat-value" id="total-time">00:00:00</div>
+                        <div class="stat-label">総視聴時間</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🎯</div>
+                        <div class="stat-value" id="current-position">00:00</div>
+                        <div class="stat-label">現在位置</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- コントロールセクション -->
+            <section class="card controls-section">
+                <div class="control-buttons">
+                    <button id="play-btn" class="btn btn-primary btn-large" disabled>
+                        <span class="btn-icon">▶️</span>
+                        <span>耐久開始</span>
+                    </button>
+                    <button id="pause-btn" class="btn btn-secondary btn-large" disabled>
+                        <span class="btn-icon">⏸️</span>
+                        <span>一時停止</span>
+                    </button>
+                    <button id="reset-btn" class="btn btn-danger btn-large">
+                        <span class="btn-icon">🔄</span>
+                        <span>リセット</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- JSON共有セクション -->
+            <section class="card share-section">
+                <h2 class="card-title">
+                    <span class="icon">📤</span>
+                    設定の共有 (JSON)
+                </h2>
+                <div class="share-controls">
+                    <button id="export-json" class="btn btn-primary">
+                        <span class="btn-icon">📋</span>
+                        <span>JSONをコピー</span>
+                    </button>
+                    <button id="import-json" class="btn btn-secondary">
+                        <span class="btn-icon">📥</span>
+                        <span>JSONを読み込み</span>
+                    </button>
+                </div>
+                <div class="json-preview-container">
+                    <label>現在の設定 (JSON)</label>
+                    <textarea id="json-preview" readonly></textarea>
+                </div>
+                <div class="json-import-container hidden" id="import-container">
+                    <label>JSONを貼り付け</label>
+                    <textarea id="json-input" placeholder='{"videoId": "...", "startTime": 0, "endTime": 30}'></textarea>
+                    <button id="apply-json" class="btn btn-primary">適用</button>
+                </div>
+            </section>
+        </main>
+
+        <footer class="footer">
+            <p>🎵 YouTube 時間耐久チャレンジ - ループを極めろ！</p>
+        </footer>
+    </div>
+
+    <!-- 通知トースト -->
+    <div id="toast" class="toast hidden">
+        <span id="toast-message"></span>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
